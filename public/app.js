@@ -218,12 +218,18 @@ async function scan() {
 async function saveToLibrary(label, uris, batch = LIBRARY_BATCH) {
   if (!uris.length) return;
   let done = 0;
-  for (const part of chunk(uris, batch)) {
-    await api('target', `/me/library?uris=${encodeURIComponent(part.join(','))}`, { method: 'PUT' });
-    done += part.length;
-    advance(part.length, `${label} : ${done}/${uris.length}`);
+  try {
+    for (const part of chunk(uris, batch)) {
+      await api('target', `/me/library?uris=${encodeURIComponent(part.join(','))}`, { method: 'PUT' });
+      done += part.length;
+      advance(part.length, `${label} : ${done}/${uris.length}`);
+    }
+    log(`✓ ${label} : ${uris.length}`, 'ok');
+  } catch (err) {
+    if (err instanceof QuotaError) throw err;
+    advance(uris.length - done);
+    log(`✗ ${label} : ${done}/${uris.length}, ${err.message}`, 'err'); // one failing category must not block the others
   }
-  log(`✓ ${label} : ${uris.length}`, 'ok');
 }
 
 async function copyPlaylists(playlists) {
@@ -298,9 +304,10 @@ async function transfer() {
 
   try {
     for (const [label, key, batch] of library) await saveToLibrary(label, inventory[key], batch);
-    await saveToLibrary('Playlists suivies', followed.map((p) => p.uri));
     if (owned.length) await copyPlaylists(owned);
-    advance(0, 'Terminé.');
+    await saveToLibrary('Playlists suivies', followed.map((p) => p.uri));
+    const failed = $('#log .err') !== null;
+    advance(0, failed ? 'Terminé, avec des erreurs (voir ci-dessous).' : 'Terminé.');
     log(`Transfert terminé vers ${store.get('target:me').name}.`, 'ok');
   } catch (err) {
     $('#status').textContent = 'Arrêté.';

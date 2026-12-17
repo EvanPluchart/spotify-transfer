@@ -29,6 +29,9 @@ décrit pas à pas dans [AGENTS.md](AGENTS.md).
 
 - Rien n'est supprimé de l'ancien compte.
 - Relancer le transfert complète ce qui manque, sans doublon (utile si le quota Spotify coupe en route).
+- Les playlists sont reconnues par leur nom : si le nouveau compte a déjà une playlist du même nom,
+  les titres manquants y sont ajoutés au lieu d'en créer une seconde.
+- Une catégorie en erreur n'arrête pas les autres ; seul le quota Spotify arrête tout.
 - Les titres likés gardent leur ordre par lots de 40 ; l'option « Ordre exact » le garde titre par
   titre, en beaucoup plus lent.
 - Non transférables : fichiers locaux, titres retirés de Spotify, pochettes de playlists, historique.
