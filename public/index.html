@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfert Spotify</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='8' fill='%231ed760'/></svg>">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e0e10;
+      --card: #17171a;
+      --line: #2a2a2f;
+      --text: #ececf0;
+      --muted: #9a9aa3;
+      --accent: #1ed760;
+      --err: #ff6b6b;
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; display: grid; gap: 20px; }
+    h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    h2 { font-size: 15px; margin: 0 0 12px; }
+    p { margin: 0; }
+    .muted, .hint { color: var(--muted); }
+    .hint { font-size: 13px; margin-top: 10px; }
+    code { background: #222227; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type=text] {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font: 14px ui-monospace, monospace;
+    }
+    input[type=text]:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button {
+      font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; padding: 9px 18px;
+      border: 1px solid var(--line); background: #222227; color: var(--text);
+    }
+    button:hover { border-color: #44444c; }
+    button.primary { background: var(--accent); color: #06140a; border-color: transparent; }
+    button.primary:disabled { opacity: .5; cursor: progress; }
+    button.link { background: none; border: 0; padding: 0 0 0 6px; color: var(--accent); font-weight: 500; font-size: 13px; }
+    .accounts { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+    .arrow { color: var(--muted); font-size: 22px; }
+    .account .who { font-size: 18px; font-weight: 600; margin: 2px 0 14px; color: var(--muted); }
+    .account.connected .who { color: var(--text); }
+    .account.connected .who::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+    .account .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .step { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 16px; display: grid; gap: 2px; }
+    fieldset label { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; padding: 7px 0; margin: 0; cursor: pointer; }
+    fieldset label span[data-count] { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+    input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); }
+    .option { border-top: 1px solid var(--line); padding-top: 12px; }
+    progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 4px; background: #26262b; overflow: hidden; }
+    progress::-webkit-progress-bar { background: #26262b; }
+    progress::-webkit-progress-value { background: var(--accent); }
+    progress::-moz-progress-bar { background: var(--accent); }
+    #status { margin: 10px 0; font-variant-numeric: tabular-nums; }
+    #log { margin: 0; padding: 0; list-style: none; max-height: 320px; overflow: auto; font-size: 13px; display: grid; gap: 3px; }
+    #log .ok { color: var(--text); }
+    #log .err { color: var(--err); }
+    #log .muted { color: var(--muted); }
+    #error { border-color: var(--err); color: var(--err); }
+    footer { font-size: 12px; color: var(--muted); text-align: center; }
+    @media (max-width: 600px) {
+      .accounts { grid-template-columns: 1fr; }
+      .arrow { justify-self: center; transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Transfert Spotify</h1>
+    <p class="muted">Copie titres likés, playlists, albums, artistes et podcasts d'un compte vers un autre. Tout se passe dans ce navigateur, entre ta machine et Spotify.</p>
+  </header>
+
+  <section class="card">
+    <div class="step">Étape 1</div>
+    <label for="client-id">Client ID de ton app Spotify</label>
+    <input type="text" id="client-id" autocomplete="off" spellcheck="false" placeholder="32 caractères, onglet Settings de l'app">
+    <p class="hint">Redirect URI à déclarer dans l'app : <code id="redirect-uri"></code><button class="link" id="copy-redirect" type="button">Copier</button></p>
+  </section>
+
+  <section class="accounts">
+    <article class="card account" data-side="source">
+      <div class="step">Étape 2 · Ancien compte</div>
+      <p class="who">Non connecté</p>
+      <div class="row"><button class="connect primary" type="button">Connecter</button><button class="logout" type="button" hidden>Déconnecter</button></div>
+    </article>
+    <span class="arrow" aria-hidden="true">→</span>
+    <article class="card account" data-side="target">
+      <div class="step">Étape 3 · Nouveau compte</div>
+      <p class="who">Non connecté</p>
+      <div class="row"><button class="connect primary" type="button">Connecter</button><button class="logout" type="button" hidden>Déconnecter</button></div>
+    </article>
+  </section>
+  <p class="hint">Pour le second compte, Spotify affiche le compte déjà ouvert : clique « Ce n'est pas vous ? » pour te connecter avec l'autre.</p>
+
+  <p class="card" id="error" role="alert" hidden></p>
+
+  <section class="card" id="inventory" hidden>
+    <div class="step">Étape 4</div>
+    <h2>Que transférer vers <span id="target-name"></span> ?</h2>
+    <p class="muted" id="scan-status"></p>
+    <div id="choices" hidden>
+      <fieldset aria-label="Éléments à transférer">
+        <label><input type="checkbox" name="tracks" checked> Titres likés <span data-count="tracks"></span></label>
+        <label><input type="checkbox" name="owned" checked> Mes playlists (recréées) <span data-count="owned"></span></label>
+        <label><input type="checkbox" name="followed" checked> Playlists suivies <span data-count="followed"></span></label>
+        <label><input type="checkbox" name="albums" checked> Albums <span data-count="albums"></span></label>
+        <label><input type="checkbox" name="artists" checked> Artistes suivis <span data-count="artists"></span></label>
+        <label><input type="checkbox" name="shows" checked> Podcasts <span data-count="shows"></span></label>
+        <label><input type="checkbox" name="episodes" checked> Épisodes enregistrés <span data-count="episodes"></span></label>
+      </fieldset>
+      <fieldset class="option">
+        <label><input type="checkbox" id="exact-order"> Ordre exact des titres likés <span class="muted">1 requête par titre, bien plus lent</span></label>
+      </fieldset>
+      <button class="primary" id="start" type="button">Transférer</button>
+      <p class="hint">Rien n'est supprimé de l'ancien compte. Relancer le transfert ne crée pas de doublon : il complète ce qui manque.</p>
+    </div>
+  </section>
+
+  <section class="card" id="progress" hidden aria-live="polite">
+    <progress id="bar" value="0" max="1"></progress>
+    <p id="status"></p>
+    <ul id="log"></ul>
+  </section>
+
+  <footer>Outil personnel, non affilié à Spotify.</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

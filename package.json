@@ -1,0 +1,15 @@
+{
+  "name": "spotify-transfer",
+  "version": "1.0.0",
+  "description": "Copie titres likés, playlists, albums, artistes et podcasts d'un compte Spotify vers un autre. Une page locale, zéro dépendance.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
