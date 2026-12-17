@@ -6,6 +6,8 @@ playlists (recréées à l'identique), playlists suivies, albums, artistes, podc
 Zéro dépendance, pas de build, pas de serveur distant : la page parle directement à Spotify depuis
 ton navigateur (OAuth PKCE, sans client secret).
 
+![Interface de Transfert Spotify après un transfert](docs/screenshot.png)
+
 ## Démarrage (≈ 5 min)
 
 1. **Créer une app Spotify** sur <https://developer.spotify.com/dashboard>, avec le compte qui a
